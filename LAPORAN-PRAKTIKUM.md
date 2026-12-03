@@ -71,3 +71,7 @@ Berikut catatan kendala yang ditemui selama menjalankan dan mengecek aplikasi se
 3. **Seeder (`db:seed`) tidak menemukan `DATABASE_URL`**
    - **Kendala**: Saat menjalankan seeder, variabel `DATABASE_URL` dari file `.env` tidak terbaca.
    - **Solusi yang dicoba**: Menyesuaikan script pada `apps/api/package.json` agar memuat `--env-file=../../.env` saat menjalankan `db:seed`.
+
+4. **Test `db.test.ts` gagal (`Expected: 8, Received: 10`) saat menjalankan seluruh suite `bun test`**
+   - **Kendala**: File `apps/api/tests/admin-products.test.ts` berjalan lebih dulu secara alfabetis dan meninggalkan 2 produk tambahan di database test, sedangkan `db.test.ts` langsung mengecek jumlah produk seed (8 baris) tanpa mereset data terlebih dahulu.
+   - **Solusi yang dicoba**: Menambahkan `await resetToSeed();` pada blok `beforeAll` di `apps/api/tests/db.test.ts` sehingga seluruh 42 test berjalan hijau.

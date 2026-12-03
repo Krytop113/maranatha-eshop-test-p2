@@ -10,7 +10,9 @@ import { createOrderSchema } from "shared";
 
 type OrderItem = { productName: string; unitPrice: number; qty: number; lineTotal: number };
 
-export function orderRoutes(deps: AppDeps): Hono {
+export type OrderDeps = AppDeps & { generateCode?: () => string };
+
+export function orderRoutes(deps: OrderDeps): Hono {
   const db = drizzle(deps.pool, { schema, mode: "default" });
 
   const routes = new Hono();
@@ -59,13 +61,15 @@ export function orderRoutes(deps: AppDeps): Hono {
     const shippingFee = deps.env.shippingFlatFee;
     const memberId = memberIdFromCookie(c, deps.env);
 
+    const nextCode = deps.generateCode ?? generateOrderCode;
+
     // insert dengan retry kode unik
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
         const [result] = await db
           .insert(schema.orders)
           .values({
-            code: generateOrderCode(),
+            code: nextCode(),
             memberId: memberId ?? null,
             customerName: input.customerName,
             customerEmail: input.customerEmail,
@@ -92,8 +96,12 @@ export function orderRoutes(deps: AppDeps): Hono {
           .limit(1);
         return c.json({ code: row?.code }, 201);
       } catch (e) {
-        const msg = String(e);
-        if (msg.includes("ER_DUP_ENTRY") && attempt < 2) continue; // kode tabrakan, coba lagi
+        const err = e as { code?: string; cause?: { code?: string; message?: string } };
+        const isDup =
+          err?.code === "ER_DUP_ENTRY" ||
+          err?.cause?.code === "ER_DUP_ENTRY" ||
+          String(e).includes("ER_DUP_ENTRY");
+        if (isDup && attempt < 2) continue; // kode tabrakan, coba lagi
         throw e;
       }
     }

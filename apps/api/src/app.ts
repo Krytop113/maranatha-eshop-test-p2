@@ -8,7 +8,9 @@ import { adminOrderRoutes } from "./routes/admin-orders";
 import { adminProductRoutes, type AdminProductDeps } from "./routes/admin-products";
 import { requireAdmin } from "./lib/auth";
 
-export function buildApp(deps: AdminProductDeps): Hono {
+export type BuildAppDeps = AdminProductDeps & { generateCode?: () => string };
+
+export function buildApp(deps: BuildAppDeps): Hono {
   const app = new Hono();
 
   app.get("/health", (c) => c.json({ ok: true }));

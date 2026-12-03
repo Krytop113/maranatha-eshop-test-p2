@@ -148,6 +148,39 @@ describe("admin products CRUD", () => {
     });
     expect(res404.status).toBe(404);
   });
+
+  test("patch active product updates values in public list", async () => {
+    const app = buildApp({ pool, env, uploads: createS3Presigner(env) });
+    const created = (await (
+      await app.request("/api/admin/products", {
+        method: "POST",
+        headers: { "content-type": "application/json", cookie },
+        body: JSON.stringify({
+          name: "Produk Awal",
+          description: "awal",
+          price: 20000,
+          stock: 10,
+          imageUrl: "https://images.unsplash.com/photo-initial?w=800",
+        }),
+      })
+    ).json()) as { id: number };
+
+    const patchRes = await app.request(`/api/admin/products/${created.id}`, {
+      method: "PATCH",
+      headers: { "content-type": "application/json", cookie },
+      body: JSON.stringify({ name: "Produk Baru", price: 35000, stock: 7, isActive: true }),
+    });
+    expect(patchRes.status).toBe(200);
+
+    const publicList = (await (await app.request("/api/products")).json()) as {
+      items: { id: number; name: string; price: number; stock: number }[];
+    };
+    const updated = publicList.items.find((p) => p.id === created.id);
+    expect(updated).toBeDefined();
+    expect(updated!.name).toBe("Produk Baru");
+    expect(updated!.price).toBe(35000);
+    expect(updated!.stock).toBe(7);
+  });
 });
 
 describe("POST /api/admin/uploads/presign", () => {

@@ -34,12 +34,12 @@ Piramida testing: banyak **unit test** (cepat, isolasi penuh), sedang **integrat
 
 Target: kode yang **tidak butuh database**. Saat ini semuanya belum punya test unit:
 
-- [ ] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
-- [ ] `src/lib/auth.ts` — `adminToken` stabil untuk secret sama, beda untuk secret beda; `adminPasswordMatches` benar/salah, resisten terhadap length mismatch
-- [ ] `src/lib/member-session.ts` — `memberToken(secret, id)` konsisten; `memberIdFromCookie` mengembalikan id yang benar / `null` untuk cookie salah
-- [ ] `src/lib/s3.ts` — `createS3Presigner` via mock/manual: tolak content-type bukan gambar (`INVALID_CONTENT_TYPE`), key berbentuk `products/<uuid>-<nama>`
-- [ ] `src/env.ts` — env lengkap → objek `Env` valid; ada yang hilang → throw `env <KEY> is required`
-- [ ] `packages/shared` — `createOrderSchema`: email invalid, qty > 99, address < 10 karakter, field harga dari client ikut di-strip
+- [X] `src/lib/order-code.ts` — format `ORD-` + 8 karakter, tanpa `I/O/0/1`, deterministik-nya tidak bisa diuji (pakai `crypto`), jadi uji bentuk & alphabet via regex + loop banyak sampel
+- [X] `src/lib/auth.ts` — `adminToken` stabil untuk secret sama, beda untuk secret beda; `adminPasswordMatches` benar/salah, resisten terhadap length mismatch
+- [X] `src/lib/member-session.ts` — `memberToken(secret, id)` konsisten; `memberIdFromCookie` mengembalikan id yang benar / `null` untuk cookie salah
+- [X] `src/lib/s3.ts` — `createS3Presigner` via mock/manual: tolak content-type bukan gambar (`INVALID_CONTENT_TYPE`), key berbentuk `products/<uuid>-<nama>`
+- [X] `src/env.ts` — env lengkap → objek `Env` valid; ada yang hilang → throw `env <KEY> is required`
+- [X] `packages/shared` — `createOrderSchema`: email invalid, qty > 99, address < 10 karakter, field harga dari client ikut di-strip
 
 Konvensi: satu file per modul (`tests/unit/order-code.test.ts`, dst.), tidak boleh menyentuh DB atau jaringan; jangan impor `src/index.ts` (butuh env).
 
@@ -47,11 +47,11 @@ Konvensi: satu file per modul (`tests/unit/order-code.test.ts`, dst.), tidak bol
 
 Sudah ada 8 file (~42 test) yang memakai MySQL nyata di port `3308` via `tests/setup.ts` (`setupTestDb`, `resetToSeed`, `teardownTestDb`). Lengkapi celahnya:
 
-- [ ] `orders.ts`: kode order unik — collisi → retry (sulit dipicu alami; uji jalur `ER_DUP_ENTRY` dengan insert manual kode duplikat lalu assert retry path lewat generasi kode, atau extract helper agar bisa diuji)
-- [ ] `orders.ts`: order dari member login → `memberId` tersimpan; order guest → `memberId` null
-- [ ] `admin-products.ts`: update produk → tampil di list publik dengan nilai baru; arsip → hilang dari publik (sebagian sudah ada, pastikan menyeluruh)
-- [ ] Edge: qty `99` diterima, `100` ditolak; `productId` negatif/nol → `VALIDATION`
-- [ ] Kasus `createdAt`/`paidAt` ISO string di response
+- [X] `orders.ts`: kode order unik — collisi → retry (sulit dipicu alami; uji jalur `ER_DUP_ENTRY` dengan insert manual kode duplikat lalu assert retry path lewat generasi kode, atau extract helper agar bisa diuji)
+- [X] `orders.ts`: order dari member login → `memberId` tersimpan; order guest → `memberId` null
+- [X] `admin-products.ts`: update produk → tampil di list publik dengan nilai baru; arsip → hilang dari publik (sebagian sudah ada, pastikan menyeluruh)
+- [X] Edge: qty `99` diterima, `100` ditolak; `productId` negatif/nol → `VALIDATION`
+- [X] Kasus `createdAt`/`paidAt` ISO string di response
 
 Aturan main: **tetap pakai pola yang ada** — `buildApp({ pool, env, uploads })` + `app.request(...)`, `resetToSeed()` untuk isolasi, token dipalsukan via `adminToken`/`memberToken` + konstanta cookie. Jangan buat pola kedua.
 
@@ -138,8 +138,8 @@ Buat `docs/testing.md` (Bahasa Indonesia, konsisten dengan repo):
 
 ### Definisi selesai
 
-- [ ] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
-- [ ] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
+- [X] Mahasiswa baru bisa menjalankan & menambah test hanya dengan membaca `docs/testing.md` tanpa bertanya
+- [X] Tidak ada informasi yang bertentangan dengan perilaku kode aktual (verifikasi setiap klaim dengan test yang berjalan)
 
 ---
 

@@ -19,10 +19,13 @@ Semua test API saat ini menggunakan framework `bun:test` dan berinteraksi dengan
 | `apps/api/tests/admin-auth.test.ts` | Login admin, guard `/api/admin/*`, token secret berbeda, dan logout (`admin_session`) | Integration | MySQL (`:3308`) |
 | `apps/api/tests/admin-orders.test.ts` | List order admin (termasuk PII), approve order (kurangi stok atomik), cancel order, guard state | Integration | MySQL (`:3308`) |
 | `apps/api/tests/admin-products.test.ts` | CRUD produk admin, auth guard, dan presigned upload gambar (`INVALID_CONTENT_TYPE`, UUID key) | Integration | MySQL (`:3308`), mock `UploadPresigner` |
-
-> **Catatan cakupan lanjutan (sesuai `TASK_FOR_YOU.md`)**:
-> - **Unit test (`apps/api/tests/unit/*.test.ts`)**: untuk modul murni tanpa DB (`order-code.ts`, `auth.ts`, `member-session.ts`, `s3.ts`, `env.ts`, dan `createOrderSchema` di `packages/shared`).
-> - **E2E test web (`apps/web/e2e/*.spec.ts`)**: menggunakan Playwright terhadap frontend SvelteKit (`:5173`) + API (`:8787`) + MySQL.
+| `apps/api/tests/unit/order-code.test.ts` | Format kode order `ORD-` + 8 karakter dan alphabet tanpa `I/O/0/1` | Unit | Tidak ada |
+| `apps/api/tests/unit/auth.test.ts` | Konsistensi `adminToken` dan `adminPasswordMatches` (termasuk length mismatch) | Unit | Tidak ada |
+| `apps/api/tests/unit/member-session.test.ts` | Konsistensi `memberToken` dan validasi `memberIdFromCookie` | Unit | Tidak ada |
+| `apps/api/tests/unit/s3.test.ts` | Penolakan non-image (`INVALID_CONTENT_TYPE`) dan key `products/<uuid>-<nama>` | Unit | Mock `@aws-sdk/s3-presigned-post` |
+| `apps/api/tests/unit/env.test.ts` | Validasi `envFromProcess()` lengkap dan error `env <KEY> is required` | Unit | Tidak ada |
+| `apps/api/tests/unit/shared.test.ts` | Validasi `createOrderSchema` (email, `qty > 99`, `address < 10`, stripping harga) | Unit | Tidak ada |
+| `apps/web/e2e/storefront.spec.ts` | SSR produk, cart `localStorage`, checkout → `/order/:code`, admin approve → `paid`, auth member | E2E (Playwright) | API + Web + MySQL (`:3306`) |
 
 ---
 

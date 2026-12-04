@@ -7,6 +7,7 @@
     "build": "bun build src/index.ts --outdir dist --target bun",
     "start": "bun run --env-file=../../.env src/index.ts",
     "test": "bun test --env-file=../../.env tests",
+    "typecheck": "tsc --noEmit",
     "db:migrate": "bun run --env-file=../../.env src/db/migrate.ts",
     "db:seed": "bun run --env-file=../../.env src/seed.ts"
   },

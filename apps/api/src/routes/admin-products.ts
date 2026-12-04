@@ -6,7 +6,7 @@ import type { AppDeps } from "./products";
 import { adminProductInputSchema } from "shared";
 import type { UploadPresigner } from "../lib/s3";
 
-export type AdminProductDeps = AppDeps & { uploads: UploadPresigner };
+export type AdminProductDeps = AppDeps & { uploads?: UploadPresigner };
 
 export function adminProductRoutes(deps: AdminProductDeps): Hono {
   const db = drizzle(deps.pool, { schema, mode: "default" });
@@ -67,6 +67,9 @@ export function adminProductRoutes(deps: AdminProductDeps): Hono {
       | null;
     if (!body?.filename || !body.contentType) {
       return c.json({ error: "VALIDATION" }, 400);
+    }
+    if (!deps.uploads) {
+      return c.json({ error: "INTERNAL" }, 500);
     }
     try {
       const presigned = await deps.uploads.createPresignedUpload({

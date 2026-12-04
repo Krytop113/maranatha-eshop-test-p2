@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  api:
+    name: Typecheck & API Tests
+    runs-on: ubuntu-latest
+    services:
+      mysql-test:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: maranatha_test
+        ports:
+          - "3308:3306"
+        options: >-
+          --health-cmd "mysqladmin ping"
+          --health-interval 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Typecheck API
+        run: bun run --filter api typecheck
+      - name: Typecheck Web
+        working-directory: apps/web
+        run: bun run check
+      - name: Run API unit & integration tests
+        working-directory: apps/api
+        env:
+          DATABASE_URL: mysql://root:root@localhost:3308/maranatha_test
+        run: bun test
+
+  e2e:
+    name: Web E2E (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: maranatha
+        ports:
+          - "3306:3306"
+        options: >-
+          --health-cmd "mysqladmin ping"
+          --health-interval 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - name: Cache Bun dependencies
+        uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('**/bun.lock') }}
+          restore-keys: |
+            bun-${{ runner.os }}-
+      - run: bun install --frozen-lockfile
+      - name: Prepare .env
+        run: cp .env.example .env
+      - name: Install Playwright Chromium
+        working-directory: apps/web
+        run: bunx playwright install chromium --with-deps
+      - name: Migrate & seed database
+        run: bun run db:migrate && bun run db:seed
+      - name: Run Playwright tests
+        working-directory: apps/web
+        run: bunx playwright test
+      - name: Upload Playwright failure artifacts
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-test-results
+          path: apps/web/test-results/
+          retention-days: 7

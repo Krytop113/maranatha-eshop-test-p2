@@ -59,8 +59,8 @@ Aturan main: **tetap pakai pola yang ada** — `buildApp({ pool, env, uploads })
 
 Web belum punya test. Buat dengan **Playwright**:
 
-- [ ] `bunx playwright install` + `apps/web/playwright.config.ts` (`webServer`: jalankan `bun run dev`, baseURL `http://localhost:5173`)
-- [ ] `apps/web/e2e/` — skenario minimal (klik, tidak assert internal):
+- [X] `bunx playwright install` + `apps/web/playwright.config.ts` (`webServer`: jalankan `bun run dev`, baseURL `http://localhost:5173`)
+- [X] `apps/web/e2e/` — skenario minimal (klik, tidak assert internal):
   - home & halaman produk menampilkan kartu produk (SSR)
   - tambah ke cart → badge bertambah → qty tersimpan setelah reload (localStorage)
   - checkout order → redirect ke `/order/:code` → status `pending` + instruksi transfer
@@ -71,10 +71,10 @@ Playwright butuh api+web+mysql jalan; di CI nanti dinyalakan sebagai service (li
 
 ### 1d. Definisi selesai
 
-- [ ] `cd apps/api && bun test` hijau (unit + integration)
-- [ ] `bunx playwright test` hijau di `apps/web`
-- [ ] `bun run check --filter web` (svelte-check) tanpa error
-- [ ] Waktu total suite unit+integration < 30 detik (kalau lambat, kurangi `resetToSeed` yang dipanggil berlebihan)
+- [X] `cd apps/api && bun test` hijau (unit + integration)
+- [X] `bunx playwright test` hijau di `apps/web`
+- [X] `bun run check --filter web` (svelte-check) tanpa error
+- [X] Waktu total suite unit+integration < 30 detik (kalau lambat, kurangi `resetToSeed` yang dipanggil berlebihan)
 
 ---
 

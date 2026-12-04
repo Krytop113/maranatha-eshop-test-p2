@@ -1,4 +1,8 @@
-import type { Handle } from '@sveltejs/kit';
+type HandleEvent = { url: URL; request: Request };
+type Handle = (input: {
+	event: HandleEvent;
+	resolve: (event: HandleEvent) => Promise<Response>;
+}) => Promise<Response>;
 
 // Reverse proxy /api/* ke API internal (dev: vite proxy; prod: di sini).
 // Cookie diteruskan utuh, termasuk httpOnly (admin/member session).
